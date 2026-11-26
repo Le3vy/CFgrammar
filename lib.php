@@ -29,41 +29,79 @@ require_once(__DIR__ . '/classes/local/generator.php');
  * @package mod_cfgrammar
  */
 function cfgrammar_add_instance($data) {
+
     global $DB;
 
-    $data->timecreated = time();
+    $activity = new stdClass();
+    $activity->course = $data->course;
+    $activity->name = $data->name;
+    $activity->timecreated = time();
 
-    $id = $DB->insert_record('cfgrammar', $data);
+    $activityid = $DB->insert_record(
+        'cfgrammar',
+        $activity
+    );
+
+    $exercise = new stdClass();
+
+    $exercise->cfgrammarid = $activityid;
+    $exercise->position = 1;
+
+    $exercise->type = !empty($data->enablecyk)
+        ? 'cyk'
+        : 'cfg';
+
+    $exercise->minnonterminal = $data->minnonterminal;
+    $exercise->maxnonterminal = $data->maxnonterminal;
+    $exercise->terminalnumber = $data->terminalnumber;
+    $exercise->inputstringlength = $data->inputstringlength;
+
+    $exercise->maxgrade = 1;
+    $exercise->timecreated = time();
+
+    $exerciseid = $DB->insert_record(
+        'cfgrammar_exercises',
+        $exercise
+    );
 
     $rules = cfgrammar_generator::generate_random_cfg_grammar(
-        $data->minnonterminal,
-        $data->maxnonterminal,
-        $data->terminalnumber
+        $exercise->minnonterminal,
+        $exercise->maxnonterminal,
+        $exercise->terminalnumber
     );
 
     foreach ($rules as $rule) {
-        $DB->insert_record('cfgrammar_rules', (object)[
-            'cfgrammarid' => $id,
+        $DB->insert_record('cfgrammar_rules', (object) [
+            'exerciseid' => $exerciseid,
             'lhs' => $rule['lhs'],
             'rhs' => $rule['rhs'],
         ]);
     }
 
-    $dbrules = $DB->get_records('cfgrammar_rules', ['cfgrammarid' => $id], '', 'id,cfgrammarid,lhs,rhs');
+    $dbrules = $DB->get_records(
+        'cfgrammar_rules',
+        ['exerciseid' => $exerciseid]
+    );
 
-    $maxlen = isset($data->inputstringlength) ? (int)$data->inputstringlength : 10;
-    $word = cfgrammar_generator::generate_cyk_word($dbrules, 'S', $maxlen);
+    $word = cfgrammar_generator::generate_cyk_word(
+        $dbrules,
+        'S',
+        $exercise->inputstringlength
+    );
 
     if (empty($word) || $word === 'error') {
         $word = 'a';
     }
 
-    $update = new stdClass();
-    $update->id = $id;
-    $update->inputstring = $word;
-    $update->timemodified = time();
-    $DB->update_record('cfgrammar', $update);
-    return $id;
+    $DB->update_record(
+        'cfgrammar_exercises',
+        (object) [
+            'id' => $exerciseid,
+            'inputstring' => $word,
+        ]
+    );
+
+    return $activityid;
 }
 
 /**
@@ -71,12 +109,19 @@ function cfgrammar_add_instance($data) {
  * @package mod_cfgrammar
  */
 function cfgrammar_update_instance($data) {
+
     global $DB;
 
-    $data->timemodified = time();
-    $data->id = $data->instance;
+    $activity = new stdClass();
 
-    $DB->update_record('cfgrammar', $data);
+    $activity->id = $data->instance;
+    $activity->name = $data->name;
+    $activity->timemodified = time();
+
+    $DB->update_record(
+        'cfgrammar',
+        $activity,
+    );
 
     return true;
 }
@@ -86,13 +131,39 @@ function cfgrammar_update_instance($data) {
  * @package mod_cfgrammar
  */
 function cfgrammar_delete_instance($id) {
+
     global $DB;
 
-    if (!$record = $DB->get_record('cfgrammar', ['id' => $id])) {
+    if (!$DB->record_exists('cfgrammar', ['id' => $id])) {
         return false;
     }
 
-        $DB->delete_records('cfgrammar_rules', ['cfgrammarid' => $id]);
+    $exercises = $DB->get_records(
+        'cfgrammar_exercises',
+        ['cfgrammarid' => $id],
+    );
 
-    return $DB->delete_records('cfgrammar', ['id' => $id]);
+    foreach ($exercises as $exercise) {
+        $DB->delete_records(
+            'cfgrammar_attempts',
+            ['exerciseid' => $exercise->id],
+        );
+
+        $DB->delete_records(
+            'cfgrammar_rules',
+            ['exerciseid' => $exercise->id],
+        );
+    }
+
+    $DB->delete_records(
+        'cfgrammar_exercises',
+        ['cfgrammarid' => $id],
+    );
+
+    $DB->delete_records(
+        'cfgrammar',
+        ['id' => $id],
+    );
+
+    return true;
 }

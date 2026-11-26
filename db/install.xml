@@ -1,16 +1,10 @@
 <XMLDB PATH="mod/cfgrammar/db" VERSION="2025032400" COMMENT="template">
     <TABLES>
-        <TABLE NAME="cfgrammar" COMMENT="CFG acctivity instances">
+        <TABLE NAME="cfgrammar" COMMENT="CF Grammar activity">
             <FIELDS>
                 <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
                 <FIELD NAME="course" TYPE="int" LENGTH="10" NOTNULL="true"/>
                 <FIELD NAME="name" TYPE="char" LENGTH="255" NOTNULL="true"/>
-                <FIELD NAME="inputstring" TYPE="char" LENGTH="255" NOTNULL="false"/>
-                <FIELD NAME="minnonterminal" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="3"/>
-                <FIELD NAME="maxnonterminal" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="4"/>
-                <FIELD NAME="terminalnumber" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="2"/>
-                <FIELD NAME="inputstringlength" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="3"/>
-                <FIELD NAME="enablecyk" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0"/>
                 <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true"/>
                 <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="false"/>
             </FIELDS>
@@ -19,18 +13,89 @@
             </KEYS>
         </TABLE>
 
-        <TABLE NAME="cfgrammar_rules" COMMENT="template">
+        <TABLE NAME="cfgrammar_exercises" COMMENT="Exercises within an activity">
             <FIELDS>
                 <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
                 <FIELD NAME="cfgrammarid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+
+                <FIELD NAME="position" TYPE="int" LENGTH="10" NOTNULL="true"/>
+
+                <FIELD NAME="type" TYPE="char" LENGTH="20" NOTNULL="true"/>
+                <!-- cfg | cyk -->
+
+                <FIELD NAME="inputstring" TYPE="char" LENGTH="255" NOTNULL="false"/>
+
+                <FIELD NAME="minnonterminal" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="3"/>
+                <FIELD NAME="maxnonterminal" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="4"/>
+                <FIELD NAME="terminalnumber" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="2"/>
+                <FIELD NAME="inputstringlength" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="3"/>
+
+                <FIELD NAME="maxgrade" TYPE="number" LENGTH="5" DECIMALS="2" NOTNULL="true" DEFAULT="100.00"/>
+
+                <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true"/>
+            </FIELDS>
+
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+                <KEY NAME="cfgrammar_fk"
+                     TYPE="foreign"
+                     FIELDS="cfgrammarid"
+                     REFTABLE="cfgrammar"
+                     REFFIELDS="id"/>
+            </KEYS>
+        </TABLE>
+        <TABLE NAME="cfgrammar_rules" COMMENT="Generated grammar rules">
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+                <FIELD NAME="exerciseid" TYPE="int" LENGTH="10" NOTNULL="true"/>
                 <FIELD NAME="lhs" TYPE="char" LENGTH="50" NOTNULL="true"/>
                 <FIELD NAME="rhs" TYPE="char" LENGTH="255" NOTNULL="true"/>
             </FIELDS>
+
             <KEYS>
                 <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-                <KEY NAME="cfgrammar_fk" TYPE="foreign" FIELDS="cfgrammarid"
-                     REFTABLE="cfgrammar" REFFIELDS="id"/>
+                <KEY NAME="exercise_fk"
+                     TYPE="foreign"
+                     FIELDS="exerciseid"
+                     REFTABLE="cfgrammar_exercises"
+                     REFFIELDS="id"/>
             </KEYS>
+        </TABLE>
+        <TABLE NAME="cfgrammar_attempts" COMMENT="Exercise submissions">
+            <FIELDS>
+                <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+
+                <FIELD NAME="exerciseid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+                <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true"/>
+
+                <FIELD NAME="attemptnumber" TYPE="int" LENGTH="10" NOTNULL="true"/>
+
+                <FIELD NAME="answerjson" TYPE="text" NOTNULL="false"/>
+
+                <FIELD NAME="score" TYPE="number" LENGTH="5" DECIMALS="2" NOTNULL="true" DEFAULT="100.00"/>
+
+                <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true"/>
+            </FIELDS>
+
+            <KEYS>
+                <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+
+                <KEY NAME="exercise_fk"
+                     TYPE="foreign"
+                     FIELDS="exerciseid"
+                     REFTABLE="cfgrammar_exercises"
+                     REFFIELDS="id"/>
+            </KEYS>
+
+            <INDEXES>
+                <INDEX NAME="exercise_user"
+                       UNIQUE="false"
+                       FIELDS="exerciseid,userid"/>
+
+                <INDEX NAME="exercise_user_attempt"
+                       UNIQUE="true"
+                       FIELDS="exerciseid,userid,attemptnumber"/>
+            </INDEXES>
         </TABLE>
     </TABLES>
 </XMLDB>

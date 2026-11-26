@@ -27,6 +27,20 @@ require_login();
 
 $cfgrammarid = required_param('cfgrammarid', PARAM_INT);
 
-$rulecount = $DB->count_records('cfgrammar_rules', ['cfgrammarid' => $cfgrammarid]);
+$exercise = $DB->get_record(
+    'cfgrammar_exercises',
+    ['cfgrammarid' => $cfgrammarid],
+    '*',
+    MUST_EXIST
+);
 
-echo json_encode(['rulecount' => $rulecount]);
+$rulecount = $DB->count_records(
+    'cfgrammar_rules',
+    ['exerciseid' => $exercise->id]
+);
+
+header('Content-Type: application/json');
+
+echo json_encode([
+    'rulecount' => $rulecount,
+]);
