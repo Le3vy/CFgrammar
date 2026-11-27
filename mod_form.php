@@ -30,36 +30,148 @@ class mod_cfgrammar_mod_form extends moodleform_mod
      * Placeholder
      */
     public function definition() {
-        global $PAGE;
 
         $mform = $this->_form;
 
-        $mform->addElement('text', 'name', get_string('name', 'cfgrammar'));
+        $mform->addElement(
+            'text',
+            'name',
+            get_string('name', 'cfgrammar')
+        );
+
         $mform->setType('name', PARAM_TEXT);
-        $mform->addRule('name', null, 'required');
 
-        $mform->addElement('text', 'maxnonterminal', get_string('maxnonterminal', 'cfgrammar'));
-        $mform->setType('maxnonterminal', PARAM_INT);
-        $mform->addRule('maxnonterminal', null, 'required');
-        $mform->addRule('maxnonterminal', null, 'numeric');
+        $mform->addRule(
+            'name',
+            null,
+            'required'
+        );
 
-        $mform->addElement('text', 'minnonterminal', get_string('minnonterminal', 'cfgrammar'));
-        $mform->setType('minnonterminal', PARAM_INT);
-        $mform->addRule('minnonterminal', null, 'required');
-        $mform->addRule('minnonterminal', null, 'numeric');
+        $this->standard_intro_elements();
 
-        $mform->addElement('text', 'inputstringlength', get_string('inputstringlength', 'cfgrammar'));
-        $mform->setType('inputstringlength', PARAM_INT);
-        $mform->addRule('inputstringlength', null, 'required');
-        $mform->addRule('inputstringlength', null, 'numeric');
+        $mform->addElement(
+            'select',
+            'type',
+            get_string('type', 'cfgrammar'),
+            [
+                'cfg' => 'CFG Builder',
+                'cyk' => 'CYK Table',
+            ]
+        );
 
-        $mform->addElement('text', 'terminalnumber', get_string('terminalnumber', 'cfgrammar'));
-        $mform->setType('terminalnumber', PARAM_INT);
-        $mform->addRule('terminalnumber', null, 'required');
-        $mform->addRule('terminalnumber', null, 'numeric');
+        $mform->setDefault('type', 'cfg');
+
+        $mform->addElement(
+            'text',
+            'minnonterminal',
+            get_string('minnonterminal', 'cfgrammar')
+        );
+
+        $mform->setType(
+            'minnonterminal',
+            PARAM_INT
+        );
+
+        $mform->setDefault(
+            'minnonterminal',
+            3
+        );
+
+        $mform->addRule(
+            'minnonterminal',
+            null,
+            'required'
+        );
+
+        $mform->addElement(
+            'text',
+            'maxnonterminal',
+            get_string('maxnonterminal', 'cfgrammar')
+        );
+
+        $mform->setType(
+            'maxnonterminal',
+            PARAM_INT
+        );
+
+        $mform->setDefault(
+            'maxnonterminal',
+            4
+        );
+
+        $mform->addRule(
+            'maxnonterminal',
+            null,
+            'required'
+        );
+
+        $mform->addElement(
+            'text',
+            'terminalnumber',
+            get_string('terminalnumber', 'cfgrammar')
+        );
+
+        $mform->setType(
+            'terminalnumber',
+            PARAM_INT
+        );
+
+        $mform->setDefault(
+            'terminalnumber',
+            2
+        );
+
+        $mform->addRule(
+            'terminalnumber',
+            null,
+            'required'
+        );
+
+        $mform->addElement(
+            'text',
+            'inputstringlength',
+            get_string('inputstringlength', 'cfgrammar')
+        );
+
+        $mform->setType(
+            'inputstringlength',
+            PARAM_INT
+        );
+
+        $mform->setDefault(
+            'inputstringlength',
+            3
+        );
+
+        $mform->addRule(
+            'inputstringlength',
+            null,
+            'required'
+        );
 
         $this->standard_coursemodule_elements();
 
         $this->add_action_buttons();
+    }
+
+    /**
+     * Placeholder
+     */
+    public function validation($data, $files) {
+
+        $errors = parent::validation(
+            $data,
+            $files
+        );
+
+        if ($data['minnonterminal'] > $data['maxnonterminal']) {
+            $errors['minnonterminal'] =
+                get_string(
+                    'minlessthanmax',
+                    'cfgrammar'
+                );
+        }
+
+        return $errors;
     }
 }

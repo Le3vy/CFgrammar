@@ -38,3 +38,4 @@ $string['pluginadministration'] = '';
 $string['pluginname'] = 'CF Grammar';
 $string['rhs'] = 'Right-hand side';
 $string['terminalnumber'] = 'Number of terminals';
+$string['type'] = 'Type of the exercise';

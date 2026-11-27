@@ -38,3 +38,4 @@ $string['pluginadministration'] = '';
 $string['pluginname'] = 'CF Nyelvtan';
 $string['rhs'] = 'Jobboldali';
 $string['terminalnumber'] = 'Terminálisok száma';
+$string['type'] = 'A feladat típusa';

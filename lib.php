@@ -35,6 +35,8 @@ function cfgrammar_add_instance($data) {
     $activity = new stdClass();
     $activity->course = $data->course;
     $activity->name = $data->name;
+    $activity->intro = $data->intro;
+    $activity->introformat = $data->introformat;
     $activity->timecreated = time();
 
     $activityid = $DB->insert_record(
@@ -47,10 +49,7 @@ function cfgrammar_add_instance($data) {
     $exercise->cfgrammarid = $activityid;
     $exercise->position = 1;
 
-    $exercise->type = !empty($data->enablecyk)
-        ? 'cyk'
-        : 'cfg';
-
+    $exercise->type = $data->type;
     $exercise->minnonterminal = $data->minnonterminal;
     $exercise->maxnonterminal = $data->maxnonterminal;
     $exercise->terminalnumber = $data->terminalnumber;
@@ -116,11 +115,31 @@ function cfgrammar_update_instance($data) {
 
     $activity->id = $data->instance;
     $activity->name = $data->name;
+    $activity->intro = $data->intro;
+    $activity->introformat = $data->introformat;
     $activity->timemodified = time();
 
     $DB->update_record(
         'cfgrammar',
         $activity,
+    );
+
+    $exercise = $DB->get_record(
+        'cfgrammar_exercises',
+        ['cfgrammarid' => $data->instance],
+        '*',
+        MUST_EXIST
+    );
+
+    $exercise->type = $data->type;
+    $exercise->minnonterminal = $data->minnonterminal;
+    $exercise->maxnonterminal = $data->maxnonterminal;
+    $exercise->terminalnumber = $data->terminalnumber;
+    $exercise->inputstringlength = $data->inputstringlength;
+
+    $DB->update_record(
+        'cfgrammar_exercises',
+        $exercise
     );
 
     return true;
