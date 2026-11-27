@@ -27,7 +27,7 @@ use renderer_base;
  * @copyright  2025 Levente Posa
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class table_renderer implements renderable, templatable
+class cyk_table_renderer implements renderable, templatable
 {
     /**
      * @var input
