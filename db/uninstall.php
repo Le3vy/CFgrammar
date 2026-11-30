@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Placeholder
+ * Cfgrammar module uninstall code
  *
  * @package   mod_cfgrammar
  * @copyright  2025 Levente Posa
@@ -23,7 +23,7 @@
  */
 
 /**
- * Uninstall hook for mod_cfgrammar.
+ * Uninstall hook for mod_cfgrammar
  *
  * @return bool
  */

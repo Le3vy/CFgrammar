@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Placeholder
+ * Cfgrammar module core interaction API
  *
  * @package   mod_cfgrammar
  * @copyright  2025 Levente Posa
@@ -25,10 +25,14 @@ defined('MOODLE_INTERNAL') || die();
 require_once(__DIR__ . '/classes/local/generator.php');
 
 /**
- * Add a new CF Grammar activity instance.
+ * Add Cfgrammar instance.
+ *
  * @package mod_cfgrammar
+ * @param stdClass $data
+ * @param stdClass $mform
+ * @return int new Cfgrammar instance id
  */
-function cfgrammar_add_instance($data) {
+function cfgrammar_add_instance($data, $mform) {
 
     global $DB;
 
@@ -104,10 +108,14 @@ function cfgrammar_add_instance($data) {
 }
 
 /**
- * Update an existing CF Grammar activity instance.
+ * Update Cfgrammar instance.
+ *
  * @package mod_cfgrammar
+ * @param stdClass $data
+ * @param stdClass $mform
+ * @return bool true
  */
-function cfgrammar_update_instance($data) {
+function cfgrammar_update_instance($data, $mform) {
 
     global $DB;
 
@@ -146,7 +154,9 @@ function cfgrammar_update_instance($data) {
 }
 
 /**
- * Delete a CF Grammar activity instance.
+ * Delete Cfgrammar instance by activity id.
+ *
+ * @param int $id
  * @package mod_cfgrammar
  */
 function cfgrammar_delete_instance($id) {

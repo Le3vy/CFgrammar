@@ -18,7 +18,7 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->dirroot . '/course/moodleform_mod.php');
 
 /**
- * Placeholder
+ * Instance add/edit form
  *
  * @package   mod_cfgrammar
  * @copyright  2025 Levente Posa
@@ -27,12 +27,13 @@ require_once($CFG->dirroot . '/course/moodleform_mod.php');
 class mod_cfgrammar_mod_form extends moodleform_mod
 {
     /**
-     * Placeholder
+     * Definition of add/edit form.
      */
     public function definition() {
 
         $mform = $this->_form;
 
+        // Name of the activity instance.
         $mform->addElement(
             'text',
             'name',
@@ -47,8 +48,10 @@ class mod_cfgrammar_mod_form extends moodleform_mod
             'required'
         );
 
+        // Standard moodle introduction elements for the activity instance.
         $this->standard_intro_elements();
 
+        // Type fo the exercise cfg/cyk.
         $mform->addElement(
             'select',
             'type',
@@ -61,6 +64,7 @@ class mod_cfgrammar_mod_form extends moodleform_mod
 
         $mform->setDefault('type', 'cfg');
 
+        // Minimal number of non terminals in the exercise.
         $mform->addElement(
             'text',
             'minnonterminal',
@@ -83,6 +87,7 @@ class mod_cfgrammar_mod_form extends moodleform_mod
             'required'
         );
 
+        // Maximum number of non terminals in the exercise.
         $mform->addElement(
             'text',
             'maxnonterminal',
@@ -105,6 +110,7 @@ class mod_cfgrammar_mod_form extends moodleform_mod
             'required'
         );
 
+        // The number of terminals in the exercise.
         $mform->addElement(
             'text',
             'terminalnumber',
@@ -127,6 +133,7 @@ class mod_cfgrammar_mod_form extends moodleform_mod
             'required'
         );
 
+        // The length of the input string for the exercise.
         $mform->addElement(
             'text',
             'inputstringlength',
@@ -155,7 +162,7 @@ class mod_cfgrammar_mod_form extends moodleform_mod
     }
 
     /**
-     * Placeholder
+     * Validation for each exercise.
      */
     public function validation($data, $files) {
 

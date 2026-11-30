@@ -15,17 +15,13 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Placeholder
+ * Cfgrammar module upgrade code
  *
  * @package   mod_cfgrammar
  * @copyright  2025 Levente Posa
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 function xmldb_cfgrammar_upgrade($oldversion) {
-
-    global $DB;
-
-    $dbman = $DB->get_manager();
 
     return true;
 }

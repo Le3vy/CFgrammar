@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Placeholder
+ * Cfgrammar view page
  *
  * @package   mod_cfgrammar
  * @copyright  2025 Levente Posa
