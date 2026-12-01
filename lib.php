@@ -22,7 +22,7 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 defined('MOODLE_INTERNAL') || die();
-require_once(__DIR__ . '/classes/local/generator.php');
+require_once(__DIR__ . '/locallib.php');
 
 /**
  * Add Cfgrammar instance.
@@ -30,82 +30,12 @@ require_once(__DIR__ . '/classes/local/generator.php');
  * @package mod_cfgrammar
  * @param stdClass $data
  * @param stdClass $mform
- * @return int new Cfgrammar instance id
  */
 function cfgrammar_add_instance($data, $mform) {
 
-    global $DB;
-
-    $activity = new stdClass();
-    $activity->course = $data->course;
-    $activity->name = $data->name;
-    $activity->intro = $data->intro;
-    $activity->introformat = $data->introformat;
-    $activity->timecreated = time();
-
-    $activityid = $DB->insert_record(
-        'cfgrammar',
-        $activity
-    );
-
-    $exercise = new stdClass();
-
-    $exercise->cfgrammarid = $activityid;
-    $exercise->position = 1;
-
-    $exercise->type = $data->type;
-    $exercise->minnonterminal = $data->minnonterminal;
-    $exercise->maxnonterminal = $data->maxnonterminal;
-    $exercise->terminalnumber = $data->terminalnumber;
-    $exercise->inputstringlength = $data->inputstringlength;
-
-    $exercise->maxgrade = 1;
-    $exercise->timecreated = time();
-
-    $exerciseid = $DB->insert_record(
-        'cfgrammar_exercises',
-        $exercise
-    );
-
-    $rules = cfgrammar_generator::generate_random_cfg_grammar(
-        $exercise->minnonterminal,
-        $exercise->maxnonterminal,
-        $exercise->terminalnumber
-    );
-
-    foreach ($rules as $rule) {
-        $DB->insert_record('cfgrammar_rules', (object) [
-            'exerciseid' => $exerciseid,
-            'lhs' => $rule['lhs'],
-            'rhs' => $rule['rhs'],
-        ]);
-    }
-
-    $dbrules = $DB->get_records(
-        'cfgrammar_rules',
-        ['exerciseid' => $exerciseid]
-    );
-
-    $word = cfgrammar_generator::generate_cyk_word(
-        $dbrules,
-        'S',
-        $exercise->inputstringlength
-    );
-
-    if (empty($word) || $word === 'error') {
-        $word = 'a';
-    }
-
-    $DB->update_record(
-        'cfgrammar_exercises',
-        (object) [
-            'id' => $exerciseid,
-            'inputstring' => $word,
-        ]
-    );
-
-    return $activityid;
+    return cfgrammar_create_activity($data, $mform);
 }
+
 
 /**
  * Update Cfgrammar instance.
@@ -113,44 +43,10 @@ function cfgrammar_add_instance($data, $mform) {
  * @package mod_cfgrammar
  * @param stdClass $data
  * @param stdClass $mform
- * @return bool true
  */
 function cfgrammar_update_instance($data, $mform) {
 
-    global $DB;
-
-    $activity = new stdClass();
-
-    $activity->id = $data->instance;
-    $activity->name = $data->name;
-    $activity->intro = $data->intro;
-    $activity->introformat = $data->introformat;
-    $activity->timemodified = time();
-
-    $DB->update_record(
-        'cfgrammar',
-        $activity,
-    );
-
-    $exercise = $DB->get_record(
-        'cfgrammar_exercises',
-        ['cfgrammarid' => $data->instance],
-        '*',
-        MUST_EXIST
-    );
-
-    $exercise->type = $data->type;
-    $exercise->minnonterminal = $data->minnonterminal;
-    $exercise->maxnonterminal = $data->maxnonterminal;
-    $exercise->terminalnumber = $data->terminalnumber;
-    $exercise->inputstringlength = $data->inputstringlength;
-
-    $DB->update_record(
-        'cfgrammar_exercises',
-        $exercise
-    );
-
-    return true;
+    return cfgrammar_update_activity($data, $mform);
 }
 
 /**
@@ -161,38 +57,5 @@ function cfgrammar_update_instance($data, $mform) {
  */
 function cfgrammar_delete_instance($id) {
 
-    global $DB;
-
-    if (!$DB->record_exists('cfgrammar', ['id' => $id])) {
-        return false;
-    }
-
-    $exercises = $DB->get_records(
-        'cfgrammar_exercises',
-        ['cfgrammarid' => $id],
-    );
-
-    foreach ($exercises as $exercise) {
-        $DB->delete_records(
-            'cfgrammar_attempts',
-            ['exerciseid' => $exercise->id],
-        );
-
-        $DB->delete_records(
-            'cfgrammar_rules',
-            ['exerciseid' => $exercise->id],
-        );
-    }
-
-    $DB->delete_records(
-        'cfgrammar_exercises',
-        ['cfgrammarid' => $id],
-    );
-
-    $DB->delete_records(
-        'cfgrammar',
-        ['id' => $id],
-    );
-
-    return true;
+    return cfgrammar_delete_activity($id);
 }

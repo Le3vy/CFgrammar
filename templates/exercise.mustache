@@ -1,0 +1,53 @@
+{{#iscfg}}
+<button id="generate-word-btn" class="btn btn-primary">
+    Generate word
+</button>
+
+<div id="generated-word" class="mt-3"></div>
+
+<div class="cfgrammar-container">
+
+    <h3>{{inputstring}}</h3>
+
+    <div id="grammar-rules-container"></div>
+
+    <template id="grammar-rule-template">
+        <div class="grammar-rule-row" style="margin-bottom: 8px;">
+            <input type="text" name="lhs[]" size="2" placeholder="LHS">
+            <span>→</span>
+            <input type="text" name="rhs[]" size="20" placeholder="RHS">
+        </div>
+    </template>
+
+</div>
+{{/iscfg}}
+{{#iscyk}}
+    <div class="cyk-rules-list">
+        {{#rules}}
+            <div class="cyk-rule">{{.}}</div>
+        {{/rules}}
+    </div>
+
+    <div class="cyk-input-row">
+        {{#symbols}}
+            <span class="cyk-symbol">{{.}}</span>
+        {{/symbols}}
+    </div>
+
+    <table class="cyk-table">
+        {{#rows}}
+        <tr>
+            {{#cells}}
+            <td>
+                <select name="{{id}}" class="cyk-cell">
+                    <option value=""></option>
+                    {{#lhrules}}
+                        <option value="{{.}}">{{.}}</option>
+                    {{/lhrules}}
+                </select>
+            </td>
+            {{/cells}}
+        </tr>
+        {{/rows}}
+    </table>
+{{/iscyk}}

@@ -42,14 +42,14 @@ $course = $DB->get_record(
     MUST_EXIST
 );
 
+require_login($course, false, $cm);
+
 $activity = $DB->get_record(
     'cfgrammar',
     ['id' => $cm->instance],
     '*',
     MUST_EXIST
 );
-
-require_login($course, false, $cm);
 
 $exercise = $DB->get_record(
     'cfgrammar_exercises',
@@ -63,7 +63,14 @@ $context = [
     'exerciseid' => $exercise->id,
     'iscfg' => $exercise->type === 'cfg',
     'iscyk' => $exercise->type === 'cyk',
+    'table' => null,
+    'type' => $exercise->tpye,
 ];
+
+$rules = $DB->get_records(
+    'cfgrammar_rules',
+    ['exerciseid' => $context['exerciseid']]
+) ?? [];
 
 $PAGE->set_url(
     '/mod/cfgrammar/view.php',
@@ -78,44 +85,33 @@ $PAGE->set_heading(
     format_string($course->fullname)
 );
 
-echo $OUTPUT->header();
-
 if ($context['iscfg']) {
     $PAGE->requires->js_call_amd(
         'mod_cfgrammar/grammar',
         'init',
-        [$exercise->id]
+        [
+            count($rules),
+        ]
     );
 
     $PAGE->requires->js_call_amd(
         'mod_cfgrammar/student',
         'init',
-        [$exercise->id]
-    );
-
-    echo $OUTPUT->render_from_template(
-        'mod_cfgrammar/student',
         [
-            'inputstring' => $exercise->inputstring,
-            'exerciseid' => $exercise->id,
-            'type' => $exercise->type,
+            'exerciseid' => $context['exerciseid'],
         ]
     );
 
-    echo $OUTPUT->render_from_template(
-        'mod_cfgrammar/grammar',
+    $context['table'] = $OUTPUT->render_from_template(
+        'mod_cfgrammar/exercise',
         [
-            'inputstring' => $exercise->inputstring,
-            'exerciseid' => $exercise->id,
-            'type' => $exercise->type,
+            'iscfg' => $context['iscfg'],
+            'inputstring' => $context['inputstring'],
+            'exerciseid' => $context['exerciseid'],
+            'type' => $context['type'],
         ]
     );
 } else {
-    $rules = $DB->get_records(
-        'cfgrammar_rules',
-        ['exerciseid' => $exercise->id]
-    ) ?? [];
-
     $rulelist = array_values(
         array_map(
             function ($r) {
@@ -140,7 +136,10 @@ if ($context['iscfg']) {
         $lhslist
     );
 
-    echo $OUTPUT->render($table);
+    $context['table'] = $OUTPUT->render($table);
 }
+echo $OUTPUT->header();
+
+echo $context['table'];
 
 echo $OUTPUT->footer();

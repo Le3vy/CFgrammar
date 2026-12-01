@@ -1,15 +1,16 @@
 define('mod_cfgrammar/student', [], function() {
 
-    function init(cmid) {
+    function init(exerciseid) {
         const btn = document.getElementById('generate-word-btn');
         const output = document.getElementById('generated-word');
 
         if (!btn || !output) {
+            console.error('Grammar UI elements missing.');
             return;
         }
 
         btn.addEventListener('click', () => {
-            const url = M.cfg.wwwroot + '/mod/cfgrammar/generateCFG.php?id=' + cmid;
+            const url = M.cfg.wwwroot + '/mod/cfgrammar/generateCFG.php?exerciseid=' + exerciseid;
 
             fetch(url)
                 .then(response => response.json())

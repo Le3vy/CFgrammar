@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Placeholder
+ * API endpoint/controller for CFG generation.
  *
  * @package   mod_cfgrammar
  * @copyright  2025 Levente Posa
@@ -23,49 +23,19 @@
  */
 
 require('../../config.php');
+require_once(__DIR__ . '/locallib.php');
+
 require_login();
 
-$id = required_param('id', PARAM_INT);
-
-$cm = get_coursemodule_from_id(
-    'cfgrammar',
-    $id,
-    0,
-    false,
-    MUST_EXIST
-);
-
-$activity = $DB->get_record(
-    'cfgrammar',
-    ['id' => $cm->instance],
-    '*',
-    MUST_EXIST
-);
-
-$exercise = $DB->get_record(
-    'cfgrammar_exercises',
-    ['cfgrammarid' => $activity->id],
-    '*',
-    MUST_EXIST
-);
-
-$rules = $DB->get_records(
-    'cfgrammar_rules',
-    ['exerciseid' => $exercise->id]
-);
-
-require_once(__DIR__ . '/classes/local/generator.php');
-
-$word = cfgrammar_generator::generate_cfg_words(
-    $rules,
-    'S',
-    $exercise->inputstringlength
+$exerciseid = required_param(
+    'exerciseid',
+    PARAM_INT
 );
 
 header('Content-Type: application/json');
 
 echo json_encode([
-    'word' => $word,
+    'word' => cfgrammar_generate_cfg_word($exerciseid),
 ]);
 
 exit;
