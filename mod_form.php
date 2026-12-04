@@ -27,6 +27,74 @@ require_once($CFG->dirroot . '/course/moodleform_mod.php');
 class mod_cfgrammar_mod_form extends moodleform_mod
 {
     /**
+     * Get the number of exercises for an existing activity.
+     *
+     * @return int
+     */
+    protected function get_exercise_count(): int {
+        global $DB;
+
+        if (empty($this->current->instance)) {
+            return 1;
+        }
+
+        $count = $DB->count_records(
+            'cfgrammar_exercises',
+            ['cfgrammarid' => $this->current->instance]
+        );
+
+        return max(1, $count);
+    }
+
+    /**
+     * Add a single exercise definition to the repeat array.
+     *
+     * @param array $repeatarray
+     */
+    protected function add_exercise_elements(array &$repeatarray): void {
+
+        $repeatarray[] = $this->_form->createElement(
+            'header',
+            'exerciseheader',
+            get_string('exercise', 'cfgrammar')
+        );
+
+        $repeatarray[] = $this->_form->createElement(
+            'select',
+            'cfgtype',
+            get_string('cfgtype', 'cfgrammar'),
+            [
+                'cfg' => 'CFG Builder',
+                'cyk' => 'CYK Table',
+            ]
+        );
+
+        $repeatarray[] = $this->_form->createElement(
+            'text',
+            'minnonterminal',
+            get_string('minnonterminal', 'cfgrammar')
+        );
+
+        $repeatarray[] = $this->_form->createElement(
+            'text',
+            'maxnonterminal',
+            get_string('maxnonterminal', 'cfgrammar')
+        );
+
+        $repeatarray[] = $this->_form->createElement(
+            'text',
+            'terminalnumber',
+            get_string('terminalnumber', 'cfgrammar')
+        );
+
+        $repeatarray[] = $this->_form->createElement(
+            'text',
+            'inputstringlength',
+            get_string('inputstringlength', 'cfgrammar')
+        );
+    }
+
+    /**
      * Definition of add/edit form.
      */
     public function definition() {
@@ -40,7 +108,10 @@ class mod_cfgrammar_mod_form extends moodleform_mod
             get_string('name', 'cfgrammar')
         );
 
-        $mform->setType('name', PARAM_TEXT);
+        $mform->setType(
+            'name',
+            PARAM_TEXT
+        );
 
         $mform->addRule(
             'name',
@@ -51,118 +122,53 @@ class mod_cfgrammar_mod_form extends moodleform_mod
         // Standard moodle introduction elements for the activity instance.
         $this->standard_intro_elements();
 
-        // Type fo the exercise cfg/cyk.
-        $mform->addElement(
-            'select',
-            'type',
-            get_string('type', 'cfgrammar'),
-            [
-                'cfg' => 'CFG Builder',
-                'cyk' => 'CYK Table',
-            ]
+        // Exercise section.
+        $repeatarray = [];
+
+        $this->add_exercise_elements($repeatarray);
+
+        $repeateloptions = [];
+
+        $repeateloptions['cfgtype']['default'] = 'cfg';
+
+        $repeateloptions['minnonterminal']['type'] = PARAM_INT;
+        $repeateloptions['minnonterminal']['default'] = 3;
+
+        $repeateloptions['maxnonterminal']['type'] = PARAM_INT;
+        $repeateloptions['maxnonterminal']['default'] = 4;
+
+        $repeateloptions['terminalnumber']['type'] = PARAM_INT;
+        $repeateloptions['terminalnumber']['default'] = 2;
+
+        $repeateloptions['inputstringlength']['type'] = PARAM_INT;
+        $repeateloptions['inputstringlength']['default'] = 3;
+
+        $repeatcount = $this->get_exercise_count();
+
+        $this->repeat_elements(
+            $repeatarray,
+            $repeatcount,
+            $repeateloptions,
+            'numexercises',
+            'addexercise',
+            1,
+            get_string('addexercise', 'cfgrammar'),
+            true
         );
 
-        $mform->setDefault('type', 'cfg');
-
-        // Minimal number of non terminals in the exercise.
-        $mform->addElement(
-            'text',
-            'minnonterminal',
-            get_string('minnonterminal', 'cfgrammar')
-        );
-
-        $mform->setType(
-            'minnonterminal',
-            PARAM_INT
-        );
-
-        $mform->setDefault(
-            'minnonterminal',
-            3
-        );
-
-        $mform->addRule(
-            'minnonterminal',
-            null,
-            'required'
-        );
-
-        // Maximum number of non terminals in the exercise.
-        $mform->addElement(
-            'text',
-            'maxnonterminal',
-            get_string('maxnonterminal', 'cfgrammar')
-        );
-
-        $mform->setType(
-            'maxnonterminal',
-            PARAM_INT
-        );
-
-        $mform->setDefault(
-            'maxnonterminal',
-            4
-        );
-
-        $mform->addRule(
-            'maxnonterminal',
-            null,
-            'required'
-        );
-
-        // The number of terminals in the exercise.
-        $mform->addElement(
-            'text',
-            'terminalnumber',
-            get_string('terminalnumber', 'cfgrammar')
-        );
-
-        $mform->setType(
-            'terminalnumber',
-            PARAM_INT
-        );
-
-        $mform->setDefault(
-            'terminalnumber',
-            2
-        );
-
-        $mform->addRule(
-            'terminalnumber',
-            null,
-            'required'
-        );
-
-        // The length of the input string for the exercise.
-        $mform->addElement(
-            'text',
-            'inputstringlength',
-            get_string('inputstringlength', 'cfgrammar')
-        );
-
-        $mform->setType(
-            'inputstringlength',
-            PARAM_INT
-        );
-
-        $mform->setDefault(
-            'inputstringlength',
-            3
-        );
-
-        $mform->addRule(
-            'inputstringlength',
-            null,
-            'required'
-        );
-
+        // Standard course module settings.
         $this->standard_coursemodule_elements();
 
+        // Save / cancel buttons.
         $this->add_action_buttons();
     }
 
     /**
-     * Validation for each exercise.
+     * Validation.
+     *
+     * @param array $data
+     * @param array $files
+     * @return array
      */
     public function validation($data, $files) {
 
@@ -171,12 +177,50 @@ class mod_cfgrammar_mod_form extends moodleform_mod
             $files
         );
 
-        if ($data['minnonterminal'] > $data['maxnonterminal']) {
-            $errors['minnonterminal'] =
-                get_string(
-                    'minlessthanmax',
-                    'cfgrammar'
-                );
+        if (!empty($data['minnonterminal'])) {
+            foreach ($data['minnonterminal'] as $index => $min) {
+                $max = $data['maxnonterminal'][$index] ?? null;
+
+                if ($max === null) {
+                    continue;
+                }
+
+                if ((int)$min > (int)$max) {
+                    $errors["minnonterminal[$index]"] =
+                        get_string(
+                            'minlessthanmax',
+                            'cfgrammar'
+                        );
+                }
+
+                if ((int)$min < 1) {
+                    $errors["minnonterminal[$index]"] =
+                        get_string(
+                            'required'
+                        );
+                }
+
+                if ((int)$max < 1) {
+                    $errors["maxnonterminal[$index]"] =
+                        get_string(
+                            'required'
+                        );
+                }
+
+                if ((int)$data['terminalnumber'][$index] < 1) {
+                    $errors["terminalnumber[$index]"] =
+                        get_string(
+                            'required'
+                        );
+                }
+
+                if ((int)$data['inputstringlength'][$index] < 1) {
+                    $errors["inputstringlength[$index]"] =
+                        get_string(
+                            'required'
+                        );
+                }
+            }
         }
 
         return $errors;

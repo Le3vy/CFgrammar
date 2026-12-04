@@ -51,95 +51,94 @@ $activity = $DB->get_record(
     MUST_EXIST
 );
 
-$exercise = $DB->get_record(
+$exercises = $DB->get_records(
     'cfgrammar_exercises',
     ['cfgrammarid' => $activity->id],
-    '*',
-    MUST_EXIST
+    'position ASC'
 );
-
-$context = [
-    'inputstring' => $exercise->inputstring,
-    'exerciseid' => $exercise->id,
-    'iscfg' => $exercise->type === 'cfg',
-    'iscyk' => $exercise->type === 'cyk',
-    'table' => null,
-    'type' => $exercise->tpye,
-];
-
-$rules = $DB->get_records(
-    'cfgrammar_rules',
-    ['exerciseid' => $context['exerciseid']]
-) ?? [];
 
 $PAGE->set_url(
     '/mod/cfgrammar/view.php',
     ['id' => $cm->id]
 );
-
 $PAGE->set_title(
     format_string($activity->name)
 );
-
 $PAGE->set_heading(
     format_string($course->fullname)
 );
 
-if ($context['iscfg']) {
-    $PAGE->requires->js_call_amd(
-        'mod_cfgrammar/grammar',
-        'init',
-        [
-            count($rules),
-        ]
-    );
-
-    $PAGE->requires->js_call_amd(
-        'mod_cfgrammar/student',
-        'init',
-        [
-            'exerciseid' => $context['exerciseid'],
-        ]
-    );
-
-    $context['table'] = $OUTPUT->render_from_template(
-        'mod_cfgrammar/exercise',
-        [
-            'iscfg' => $context['iscfg'],
-            'inputstring' => $context['inputstring'],
-            'exerciseid' => $context['exerciseid'],
-            'type' => $context['type'],
-        ]
-    );
-} else {
-    $rulelist = array_values(
-        array_map(
-            function ($r) {
-                return $r->lhs . ' → ' . $r->rhs;
-            },
-            $rules
-        )
-    );
-
-    $lhslist = array_values(
-        array_map(
-            function ($r) {
-                return $r->lhs;
-            },
-            $rules
-        )
-    );
-
-    $table = new \mod_cfgrammar\output\cyk_table_renderer(
-        $exercise->inputstring,
-        $rulelist,
-        $lhslist
-    );
-
-    $context['table'] = $OUTPUT->render($table);
-}
 echo $OUTPUT->header();
 
-echo $context['table'];
+foreach ($exercises as $exercise) {
+    $context = [
+        'inputstring' => $exercise->inputstring,
+        'exerciseid' => $exercise->id,
+        'iscfg' => $exercise->cfgtype === 'cfg',
+        'iscyk' => $exercise->cfgtype === 'cyk',
+        'table' => null,
+        'cfgtype' => $exercise->cfgtype,
+    ];
+
+    $rules = $DB->get_records(
+        'cfgrammar_rules',
+        ['exerciseid' => $context['exerciseid']]
+    ) ?? [];
+
+    if ($context['iscfg']) {
+        $PAGE->requires->js_call_amd(
+            'mod_cfgrammar/grammar',
+            'init',
+            [
+                count($rules),
+            ]
+        );
+
+        $PAGE->requires->js_call_amd(
+            'mod_cfgrammar/student',
+            'init',
+            [
+                'exerciseid' => $context['exerciseid'],
+            ]
+        );
+
+        $context['table'] = $OUTPUT->render_from_template(
+            'mod_cfgrammar/exercise',
+            [
+                'iscfg' => $context['iscfg'],
+                'inputstring' => $context['inputstring'],
+                'exerciseid' => $context['exerciseid'],
+                'cfgtype' => $context['cfgtype'],
+            ]
+        );
+    } else {
+        $rulelist = array_values(
+            array_map(
+                function ($r) {
+                    return $r->lhs . ' → ' . $r->rhs;
+                },
+                $rules
+            )
+        );
+
+        $lhslist = array_values(
+            array_map(
+                function ($r) {
+                    return $r->lhs;
+                },
+                $rules
+            )
+        );
+
+        $table = new \mod_cfgrammar\output\cyk_table_renderer(
+            $exercise->inputstring,
+            $rulelist,
+            $lhslist
+        );
+
+        $context['table'] = $OUTPUT->render($table);
+    }
+    echo $context['table'];
+}
 
 echo $OUTPUT->footer();

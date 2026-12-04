@@ -22,13 +22,17 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['addexercise'] = 'Add another exercise';
 $string['addrule'] = 'Add rule';
 $string['cfgrammar:addinstance'] = 'Add a new CF Grammar activity';
 $string['cfgrammar:view'] = 'View CF Grammar activity';
+$string['cfgtype'] = 'Type of the exercise';
+$string['exercise'] = 'Exercises';
 $string['inputstring'] = 'Input string';
 $string['inputstringlength'] = 'Length of the input string';
 $string['lhs'] = 'Left-hand side';
 $string['maxnonterminal'] = 'Maximum number of non-terminals';
+$string['minlessthanmax'] = 'Minimum number of non-terminals must not exceed the maximum.';
 $string['minnonterminal'] = 'Minimum number of non-terminals';
 $string['modulename'] = 'CF Grammar';
 $string['modulename_help'] = 'placeholder';
@@ -38,4 +42,3 @@ $string['pluginadministration'] = '';
 $string['pluginname'] = 'CF Grammar';
 $string['rhs'] = 'Right-hand side';
 $string['terminalnumber'] = 'Number of terminals';
-$string['type'] = 'Type of the exercise';

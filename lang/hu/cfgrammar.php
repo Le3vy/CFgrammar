@@ -22,13 +22,17 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['addexercise'] = 'Add meg egy új feladatot';
 $string['addrule'] = 'Adj szabályt';
 $string['cfgrammar:addinstance'] = 'Adj egy új CF Nyelvtan feladatot';
 $string['cfgrammar:view'] = 'Nézd meg a CF Nyelvtan feladatot';
+$string['cfgtype'] = 'A feladat típusa';
+$string['exercise'] = 'Feladatok';
 $string['inputstring'] = 'Bemeneti szó';
 $string['inputstringlength'] = 'A bemeneti szó hossza';
 $string['lhs'] = 'Baloldali';
 $string['maxnonterminal'] = 'Maximum száma a nemterminálisoknak';
+$string['minlessthanmax'] = 'Minimum number of non-terminals must not exceed the maximum.';
 $string['minnonterminal'] = 'Minimum száma a nemterminálisoknak';
 $string['modulename'] = 'CF Nyelvtan';
 $string['modulename_help'] = 'placeholder';
@@ -38,4 +42,3 @@ $string['pluginadministration'] = '';
 $string['pluginname'] = 'CF Nyelvtan';
 $string['rhs'] = 'Jobboldali';
 $string['terminalnumber'] = 'Terminálisok száma';
-$string['type'] = 'A feladat típusa';
