@@ -119,6 +119,29 @@ class mod_cfgrammar_mod_form extends moodleform_mod
             'required'
         );
 
+        // Maximum number of attempts at form submission.
+        $mform->addElement(
+            'text',
+            'maxattempts',
+            get_string('maxattempts', 'cfgrammar')
+        );
+
+        $mform->setType(
+            'maxattempts',
+            PARAM_INT
+        );
+
+        $mform->setDefault(
+            'maxattempts',
+            0
+        );
+
+        $mform->addRule(
+            'maxattempts',
+            null,
+            'required'
+        );
+
         // Standard moodle introduction elements for the activity instance.
         $this->standard_intro_elements();
 

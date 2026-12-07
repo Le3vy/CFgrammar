@@ -15,19 +15,31 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Cfgrammar external API
+ * Cfgrammar external functions and service definitions.
  *
  * @package   mod_cfgrammar
  * @copyright  2025 Levente Posa
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+defined('MOODLE_INTERNAL') || die;
 
-/**
- * Cfgrammar external functions
- *
- * @package   mod_cfgrammar
- * @copyright  2025 Levente Posa
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- */
-class mod_book_external extends external_api {
-}
+$functions = [
+
+    'mod_cfgrammar_submit_attempt' => [
+
+        'classname' =>
+            'mod_cfgrammar\\external\\submit_attempt',
+
+        'methodname' =>
+            'execute',
+
+        'classpath' => '',
+
+        'description' =>
+            'Submit all exercises',
+
+        'type' => 'write',
+
+        'ajax' => true,
+    ],
+];

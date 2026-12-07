@@ -152,4 +152,21 @@ foreach ($exercises as $exercise) {
     );
 }
 
+echo html_writer::tag(
+    'button',
+    get_string('submitall', 'cfgrammar'),
+    [
+        'id' => 'cfgrammar-submit-all',
+        'class' => 'btn btn-primary mt-3',
+    ]
+);
+
+$PAGE->requires->js_call_amd(
+    'mod_cfgrammar/submission',
+    'init',
+    [
+        'activityid' => $activity->id,
+    ]
+);
+
 echo $OUTPUT->footer();

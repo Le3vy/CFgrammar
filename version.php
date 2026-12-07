@@ -25,5 +25,5 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_cfgrammar';
-$plugin->version   = 2026120402;
+$plugin->version   = 2026120701;
 $plugin->requires  = 2024100700;
