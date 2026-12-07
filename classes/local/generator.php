@@ -36,8 +36,7 @@ class cfgrammar_generator {
     public static function generate_random_cfg_grammar($minnt, $maxnt, $terminalcount) {
 
         $rules = [
-        ['lhs' => 'S', 'rhs' => 'AS\''],
-        ['lhs' => 'S', 'rhs' => 'B'],
+        ['lhs' => 'S', 'rhs' => 'AS\'|AB'],
         ['lhs' => 'S\'', 'rhs' => 'SB'],
         ['lhs' => 'A', 'rhs' => 'a'],
         ['lhs' => 'B', 'rhs' => 'b'],
@@ -59,8 +58,7 @@ class cfgrammar_generator {
     public static function generate_random_cyk_grammar($minnt, $maxnt, $terminalcount) {
 
         $rules = [
-        ['lhs' => 'S', 'rhs' => 'AS\''],
-        ['lhs' => 'S', 'rhs' => 'B'],
+        ['lhs' => 'S', 'rhs' => 'AS\'|AB'],
         ['lhs' => 'S\'', 'rhs' => 'SB'],
         ['lhs' => 'A', 'rhs' => 'a'],
         ['lhs' => 'B', 'rhs' => 'b'],
