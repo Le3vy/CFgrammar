@@ -1,0 +1,12 @@
+.cfgrammar-exercise-box {
+    background-color: #e9ecef;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.cfgrammar-exercise-box h3 {
+    margin-top: 0;
+    margin-bottom: 16px;
+}
