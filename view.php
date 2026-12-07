@@ -23,7 +23,6 @@
  */
 
 require('../../config.php');
-require_once($CFG->dirroot . '/mod/cfgrammar/classes/output/cyk_table_renderer.php');
 
 $cmid = required_param('id', PARAM_INT);
 
@@ -101,16 +100,6 @@ foreach ($exercises as $exercise) {
                 'exerciseid' => $context['exerciseid'],
             ]
         );
-
-        $context['table'] = $OUTPUT->render_from_template(
-            'mod_cfgrammar/exercise',
-            [
-                'iscfg' => $context['iscfg'],
-                'inputstring' => $context['inputstring'],
-                'exerciseid' => $context['exerciseid'],
-                'cfgtype' => $context['cfgtype'],
-            ]
-        );
     } else {
         $rulelist = array_values(
             array_map(
@@ -130,15 +119,37 @@ foreach ($exercises as $exercise) {
             )
         );
 
-        $table = new \mod_cfgrammar\output\cyk_table_renderer(
-            $exercise->inputstring,
-            $rulelist,
-            $lhslist
-        );
+        $chars = preg_split('//u', trim($context['inputstring']), -1, PREG_SPLIT_NO_EMPTY);
+        $input = array_map('strval', $chars);
+        $n = count($input);
+        $rows = [];
 
-        $context['table'] = $OUTPUT->render($table);
+        for ($l = 1; $l <= $n; $l++) {
+            $cells = [];
+            for ($i = 1; $i <= $n - $l + 1; $i++) {
+                $cells[] = [
+                    'id' => "cell_{$l}_{$i}",
+                    'value' => '',
+                    'lhrules' => $lhslist,
+                ];
+            }
+            $rows[] = [
+                'length' => $l,
+                'cells' => $cells,
+            ];
+        }
+        $context['symbols'] = $input;
+
+        $context['rules'] = $rulelist;
+
+        $context['lhrules'] = $lhslist;
+
+        $context['rows'] = array_reverse($rows);
     }
-    echo $context['table'];
+    echo $OUTPUT->render_from_template(
+        'mod_cfgrammar/exercise',
+        $context
+    );
 }
 
 echo $OUTPUT->footer();
