@@ -84,7 +84,8 @@ class submit_attempt extends external_api {
 
         if (
             $attemptnumber >
-            $activity->maxattempts
+            $activity->maxattempts &&
+            $maxattempts != 0
         ) {
             throw new \moodle_exception(
                 'maxattemptsreached',

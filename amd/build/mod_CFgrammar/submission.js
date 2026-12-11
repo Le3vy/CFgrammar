@@ -18,12 +18,22 @@ define(
                     '.cfgrammar-exercise-box'
                 )
                 .forEach(function(box) {
+                    
+                    console.log(box);
 
                     const exerciseid =
                         box.dataset.exerciseid;
 
+                    console.log(
+                        box.dataset.exerciseid
+                    );
+
                     const type =
                         box.dataset.cfgtype;
+
+                    console.log(
+                        box.dataset.cfgtype
+                    );
 
                     if (type === 'cyk') {
 
@@ -82,11 +92,8 @@ define(
             };
         }
 
-        function init(args) {
+        function init(activityid) {
             console.log('submission.js loaded');
-
-            const activityid =
-                args.activityid;
 
             const button =
                 document.getElementById(
@@ -101,8 +108,12 @@ define(
                 'click',
                 function() {
 
+                    console.log('activityid', activityid);
+
                     const answers =
                         collectAnswers();
+
+                    console.log('answers', answers);
 
                     Ajax.call([
                         {
@@ -124,12 +135,21 @@ define(
 
                         Notification.addNotification({
                             message:
-                                'Saved',
+                                'Successful attempt number: ' +
+                                result.attemptnumber,
                             type:
                                 'success'
                         });
 
                         return result;
+                    })
+                    .catch(function(error) {
+
+                        Notification.addNotification({
+                            type: 'error',
+                            message:
+                                error.message
+                        });
                     })
                     .catch(
                         Notification.exception

@@ -1,5 +1,14 @@
-<div class="cfgrammar-exercise-box"
+<div 
+    class="cfgrammar-exercise-box"
+    data-exerciseid="{{exerciseid}}"
+    data-cfgtype="{{cfgtype}}"
     >
+
+    <input
+    type="hidden"
+    name="exerciseid"
+    value="{{exerciseid}}">
+
     {{#iscfg}}
 
     <button id="generate-word-btn" class="btn btn-primary">
@@ -16,9 +25,9 @@
 
         <template id="grammar-rule-template">
             <div class="grammar-rule-row" style="margin-bottom: 8px;">
-                <input type="text" name="lhs[]" size="2" placeholder="LHS">
+                <input type="text" name="cfg[{{exerciseid}}][lhs][]" size="2" placeholder="LHS">
                 <span>→</span>
-                <input type="text" name="rhs[]" size="20" placeholder="RHS">
+                <input type="text" name="cfg[{{exerciseid}}][rhs][]" size="20" placeholder="RHS">
             </div>
         </template>
 
@@ -45,7 +54,9 @@
             <tr>
                 {{#cells}}
                 <td>
-                    <select name="{{id}}" class="cyk-cell">
+                    <select
+                    name="cyk[{{exerciseid}}][{{id}}]"
+                    class="cyk-cell">
                         <option value="∅">∅</option>
                         {{#lhrules}}
                             <option value="{{.}}">{{.}}</option>
